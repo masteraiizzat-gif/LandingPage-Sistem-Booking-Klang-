@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 const db = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : '';
 const csp = ["default-src 'self'", `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: https://*.supabase.co ${db}`, "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].join('; ');
 export default {
-  poweredByHeader: false,
+  poweredByHeader: false, agentRules: false,
   experimental: { globalNotFound: true },
   async headers() {
     return [

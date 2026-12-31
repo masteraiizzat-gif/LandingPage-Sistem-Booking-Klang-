@@ -29,8 +29,6 @@ export async function reset() {
     update public.settings set schedule_enabled = true, buffer_min = 0, open_min = 540, close_min = 1320;
     update public.variants set price_sen = 15000, duration_min = 90 where id = 'B05-0';
     update public.shifts set start_min = 540, end_min = 1320; update public.therapists set active = true, user_id = null;`);
-  // Buang akaun tinggalan ujian e2e supaya kiraan pemilik betul
-  await as('root', `delete from auth.users where email like 'e2e-%@contoh.test'`);
   for (const [k, id] of Object.entries(U)) await as('root', `insert into auth.users(id, instance_id, aud, role, email) values ($1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', $2) on conflict do nothing`, [id, `ujian-${k}@example.test`]);
   await as('root', `insert into public.profiles(user_id, full_name, role) values ($1,'Pemilik Ujian','owner'),($2,'Admin Ujian','ops'),($3,'Terapis Ujian','therapist') on conflict (user_id) do update set role = excluded.role, active = true`, [U.owner, U.ops, U.ther]);
   await as('root', `update public.therapists set user_id = $1 where id = $2`, [U.ther, A]);
