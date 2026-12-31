@@ -1,0 +1,3 @@
+/* Bar demo sentiasa kelihatan, jadi pengepala melekat di bawahnya */
+html { scroll-padding-top: 136px; }
+#demo ~ header { top: 52px; }

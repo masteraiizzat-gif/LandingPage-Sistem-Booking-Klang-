@@ -1,0 +1,28 @@
+'use client';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { AdminConfig, Status } from '../../lib/types';
+import { STATUS_MS } from '../../lib/wa';
+export interface AdminApi { call<T = unknown>(action: string, args?: Record<string, unknown>): Promise<T>; upload(f: File): Promise<string>; demo: boolean; asset(p: string): string }
+export class ApiError extends Error { constructor(public code: string, public detail = '') { super(code); } }
+const ISS: Record<string, string> = { PAST: 'masa sudah berlalu', CLOSED_DAY: 'premis ditutup', OUTSIDE_HOURS: 'di luar waktu operasi', NO_SKILL: 'tiada kemahiran untuk servis ini', OFF_SHIFT: 'di luar syif', ON_BREAK: 'waktu rehat', ON_LEAVE: 'bercuti', THERAPIST_BUSY: 'ada tempahan lain', ROOM_BUSY: 'tiada bilik kosong', THERAPIST_INACTIVE: 'terapis tidak aktif', NO_THERAPIST: 'tiada terapis layak yang lapang' };
+export const issues = (l: string[]) => l.map(x => ISS[x] ?? x).join(', ');
+const E: Record<string, string> = { STALE: 'Rekod ini baru sahaja diubah oleh orang lain. Paparan sudah dimuat semula, sila semak dan cuba lagi.', SLOT_CONFLICT: 'Tidak boleh disahkan. Permintaan masih disimpan. Sebab: ', AGREEMENT_REQUIRED: 'Tandakan bahawa pelanggan sudah bersetuju dengan perubahan ini.', DURATION_REQUIRED: 'Tetapkan tempoh dahulu (5 hingga 720 minit).', NOT_STARTED: 'Sesi ini belum bermula.', BAD_STATUS: 'Tindakan ini tidak sesuai dengan status semasa.', FORBIDDEN: 'Akaun anda tidak dibenarkan membuat tindakan ini.', INVALID_INPUT: 'Semak semula maklumat yang diisi.', IN_USE: 'Rekod ini sedang digunakan. Nyahaktifkan sahaja, jangan padam.', LAST_OWNER: 'Sekurang-kurangnya seorang pemilik aktif diperlukan.', EMAIL_EXISTS: 'E-mel ini sudah mempunyai akaun.', BAD_IMAGE: 'Gunakan imej JPG, PNG atau WebP di bawah 4 MB.', RATE_LIMITED: 'Terlalu banyak cubaan. Tunggu 15 minit.', BAD_LOGIN: 'E-mel atau kata laluan tidak betul.', NETWORK: 'Sambungan terganggu. Perubahan mungkin belum disimpan. Muat semula dan semak.', CLOSED_DAY: 'Premis ditutup pada tarikh itu.', OUTSIDE_HOURS: 'Masa itu di luar waktu operasi, atau sesi melepasi waktu tutup.', THERAPIST_UNAVAILABLE: 'Terapis ini tidak sepadan dengan servis atau pilihan jantina.', ADDON_NOT_ALLOWED: 'Tambahan ini tidak dibenarkan bersama servis itu.', DATE_OUT_OF_RANGE: 'Tarikh di luar julat tempahan.', NOT_CONFIGURED: 'Pangkalan data belum disambungkan. Ikut README untuk memasukkan pemboleh ubah persekitaran.' };
+export const errText = (e: unknown) => e instanceof ApiError ? (E[e.code] ?? 'Ralat pelayan. Cuba sebentar lagi.') + (e.code === 'SLOT_CONFLICT' ? issues(e.detail.split(',')) + '.' : '') : E.NETWORK;
+
+export interface Ctx { api: AdminApi; cfg: AdminConfig; reload(): Promise<void>; run(f: () => Promise<unknown>, ok?: string): Promise<boolean>; busy: boolean }
+export const AdminCtx = createContext<Ctx>(null as unknown as Ctx); export const useAdmin = () => useContext(AdminCtx);
+const COL: Record<Status, string> = { pending: 'bg-gold text-navy', alt_proposed: 'bg-[#F2EAD8] text-golddk', confirmed: 'bg-navy text-ivory', completed: 'bg-ok text-white', no_show: 'bg-bad text-white', cancelled: 'bg-[#E4E1DA] text-ink' };
+export const Badge = ({ s }: { s: Status }) => <span className={`badge ${COL[s]}`}>{STATUS_MS[s]}</span>;
+export const F = ({ l, children, h, c = '' }: { l: string; children: ReactNode; h?: string; c?: string }) => <label className={`block ${c}`}><span className="lab text-[15px]">{l}</span>{children}{h && <span className="mt-1 block text-[14px] text-mute">{h}</span>}</label>;
+export const Check = ({ l, v, on }: { l: ReactNode; v: boolean; on(v: boolean): void }) => <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" className="size-5 shrink-0 accent-[#081C30]" checked={v} onChange={e => on(e.target.checked)} />{l}</label>;
+export const H = ({ t, children }: { t: string; children?: ReactNode }) => <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><h2 ref={undefined} className="!text-[38px]">{t}</h2>{children}</div>;
+export const Empty = ({ children }: { children: ReactNode }) => <p className="border-y border-line py-10 text-mute">{children}</p>;
+/** Medan ringgit; nilai dalam sen integer. */
+export function Money({ v, on, id }: { v: number; on(sen: number): void; id?: string }) {
+  const [s, setS] = useState((v / 100).toFixed(2)); useEffect(() => setS((v / 100).toFixed(2)), [v]);
+  return <span className="flex items-center gap-2"><span className="font-bold">RM</span><input id={id} className="field" inputMode="decimal" value={s} onChange={e => setS(e.target.value)} onBlur={() => { const m = s.trim().replace(/,/g, '').match(/^(\d{1,6})(?:\.(\d{1,2}))?$/); if (m) on(Number(m[1]) * 100 + Number((m[2] ?? '0').padEnd(2, '0'))); else setS((v / 100).toFixed(2)); }} /></span>;
+}
+export function Dialog({ title, onClose, children, wide }: { title: string; onClose(): void; children: ReactNode; wide?: boolean }) {
+  const r = useRef<HTMLDialogElement>(null); useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); }, []);
+  return <dialog ref={r} onClose={onClose} aria-label={title} className={`m-0 ml-auto h-dvh max-h-none w-full max-w-none bg-ivory p-0 text-ink backdrop:bg-navy/60 ${wide ? 'sm:w-[min(760px,94vw)]' : 'sm:w-[min(560px,94vw)]'}`}><div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-navy px-5 py-3 text-ivory"><h2 className="!text-[26px]">{title}</h2><button type="button" className="dark-zone btn btn-line btn-sm" onClick={() => r.current?.close()}>Tutup</button></div><div className="p-5 sm:p-7">{children}</div></dialog>;
+}
