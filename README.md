@@ -34,9 +34,11 @@ Buka `demo-dist/index.html` dalam pelayar.
 
 ## Versi satu fail (HTML, CSS dan JavaScript vanila)
 
-`satu-fail/index.html` ialah laman, tempahan dan panel admin dalam satu fail, tanpa pustaka, binaan atau sambungan internet. Klik dua kali untuk membukanya. Harga, pencapaian dan teks BM/EN boleh disunting terus dalam bahagian `KANDUNGAN`. Fon dan gambar berada di hujung fail.
+`satu-fail/index.html` ialah laman dan borang tempahan dalam satu fail, tanpa pustaka, binaan atau panel admin. Klik dua kali untuk membukanya.
 
-Versi ini **demo**: tempahan disimpan dalam pelayar yang sama sahaja dan tidak sampai kepada admin. Nama serta telefon pelanggan dikunci dengan data rekaan. Gunakan aplikasi Next.js dan Supabase di bawah untuk tempahan sebenar. Ujian:
+Pelanggan memilih servis, tarikh dan masa, kemudian menekan "Hantar ke WhatsApp". Mesej siap ditulis dibuka untuk nombor `WA_TEMPAH`, dan pelanggan menekan Hantar sendiri. Laman ini tidak menyimpan tempahan dan tidak mengetahui slot yang sudah penuh, jadi setiap masa disahkan melalui balasan WhatsApp.
+
+Nombor WhatsApp, waktu operasi, tarikh tutup, harga, pencapaian dan teks BM/EN disunting dalam bahagian `KANDUNGAN`. Fon dan gambar berada di hujung fail. Ujian:
 
 ```bash
 node tests/e2e/satu-fail.mjs
