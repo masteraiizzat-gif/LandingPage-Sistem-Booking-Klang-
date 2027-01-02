@@ -32,6 +32,16 @@ npm run demo:build
 
 Buka `demo-dist/index.html` dalam pelayar.
 
+## Versi satu fail (HTML, CSS dan JavaScript vanila)
+
+`satu-fail/index.html` ialah laman, tempahan dan panel admin dalam satu fail, tanpa pustaka, binaan atau sambungan internet. Klik dua kali untuk membukanya. Harga, pencapaian dan teks BM/EN boleh disunting terus dalam bahagian `KANDUNGAN`. Fon dan gambar berada di hujung fail.
+
+Versi ini **demo**: tempahan disimpan dalam pelayar yang sama sahaja dan tidak sampai kepada admin. Nama serta telefon pelanggan dikunci dengan data rekaan. Gunakan aplikasi Next.js dan Supabase di bawah untuk tempahan sebenar. Ujian:
+
+```bash
+node tests/e2e/satu-fail.mjs
+```
+
 ## Pasang pada komputer sendiri
 
 Perlu Node.js 20.9 atau lebih baharu dan Docker.
